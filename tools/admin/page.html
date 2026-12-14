@@ -259,11 +259,15 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
   window.addEventListener('hashchange', function () { if (info) route(); });
   var VIEWS = {};
+  function viewRoutes() {
+    return new Map(Object.keys(VIEWS).filter(function (k) { return typeof VIEWS[k] === 'function'; }).map(function (k) { return [k, VIEWS[k]]; }));
+  }
   function route() {
-    var p = parts(), page = Object.prototype.hasOwnProperty.call(VIEWS, p[0]) ? p[0] : 'overview';
-    // Only one of our own views (the name comes from the URL's hash).
-    var view = VIEWS[page];
-    if (typeof view !== 'function') { page = 'overview'; view = VIEWS.overview; }
+    // The name comes from the URL's hash: look it up in a Map of our own
+    // views, never as a property of an object (CodeQL
+    // js/unvalidated-dynamic-method-call).
+    var p = parts(), routes = viewRoutes();
+    var page = routes.has(p[0]) ? p[0] : 'overview', view = routes.get(page);
     renderNav(page);
     $('view').innerHTML = '<p>Loading...</p>';
     Promise.resolve(view(p[1], p[2])).then(function (html) { if (typeof html === 'string') $('view').innerHTML = html; })
