@@ -12,12 +12,12 @@
     "check": "npm run typecheck && npm test && npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {
-    "@simplewebauthn/server": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "jose": "^6.3.1"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.22.0",
-    "@cloudflare/workers-types": "^5.20261211.1",
+    "@cloudflare/workers-types": "^5.20261214.1",
     "@vitest/runner": "^4.1.11",
     "@vitest/snapshot": "^4.1.11",
     "fast-check": "^4.11.0",
