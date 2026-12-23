@@ -61,16 +61,36 @@ export const PASSKEY_SCRIPT = String.raw`(function () {
   if (login && supported) {
     $('[data-passkey-box]').hidden = false;
     var pending = null;
+    // Options fetched ahead (challenges live five minutes, kept four here):
+    // the button then asks the browser right inside the click. Safari, above
+    // all an app in the Dock, refuses a passkey asked for after a wait.
+    var ahead = null;
+    var fetchAhead = function () {
+      var entry = { at: Date.now(), options: null };
+      ahead = entry;
+      post('/passkey/login/options', {}).then(function (o) { entry.options = o; }, function () { if (ahead === entry) ahead = null; });
+    };
+    var takeAhead = function () {
+      var entry = ahead;
+      ahead = null;
+      fetchAhead();
+      return entry && entry.options && Date.now() - entry.at < 240000 ? entry.options : null;
+    };
+    var ask = function (o, conditional, signal) {
+      var publicKey = Object.assign({}, o, { challenge: dec(o.challenge), allowCredentials: withIds(o.allowCredentials) });
+      var request = { publicKey: publicKey, signal: signal };
+      if (conditional) request.mediation = 'conditional';
+      return navigator.credentials.get(request);
+    };
     var signIn = function (conditional) {
       if (pending) pending.abort();
       pending = new AbortController();
       var signal = pending.signal;
-      return post('/passkey/login/options', {}).then(function (o) {
-        var publicKey = Object.assign({}, o, { challenge: dec(o.challenge), allowCredentials: withIds(o.allowCredentials) });
-        var request = { publicKey: publicKey, signal: signal };
-        if (conditional) request.mediation = 'conditional';
-        return navigator.credentials.get(request);
-      }).then(function (c) {
+      var ready = conditional ? null : takeAhead();
+      var got = ready
+        ? ask(ready, false, signal)
+        : post('/passkey/login/options', {}).then(function (o) { return ask(o, conditional, signal); });
+      return got.then(function (c) {
         if (!c) return;
         clearError();
         return post('/passkey/login', {
@@ -89,8 +109,15 @@ export const PASSKEY_SCRIPT = String.raw`(function () {
         }).then(function (r) { location.href = r.redirect; });
       });
     };
+    fetchAhead();
+    // A refusal after the button is shown: cancelled, or the browser would not
+    // (an app in the Dock, a window without the passkeys). Never nothing at all.
     login.addEventListener('click', function () {
-      signIn(false).catch(function (e) { if (!quiet(e)) showError(e.server ? e.message : login.textContent + ': ' + e.message); });
+      signIn(false).catch(function (e) {
+        if (e && e.name === 'AbortError') return;
+        if (e && e.name === 'NotAllowedError') return showError(login.dataset.refused || e.message);
+        showError(e.server ? e.message : login.textContent + ': ' + e.message);
+      });
     });
     // The e-mail field offers the passkeys this browser has (autocomplete="username webauthn").
     if (PublicKeyCredential.isConditionalMediationAvailable) {

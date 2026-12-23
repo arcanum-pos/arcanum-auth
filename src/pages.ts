@@ -39,6 +39,7 @@ const T = {
     mailTokenReuseSubject: 'Je bent afgemeld in een toepassing',
     mailTokenReuse: (client: string, accountUrl: string) => `Een oude aanmeldsleutel voor ${client} werd opnieuw gebruikt. Daarom ben je daar voor de zekerheid afgemeld: meld je gewoon opnieuw aan.\n\nGebeurt dit vaker of vertrouw je het niet? Kijk je account na op ${accountUrl}.`,
     withPasskey: 'Aanmelden met een passkey',
+    passkeyRefused: 'Er werd geen passkey gebruikt: geannuleerd, of dit venster liet het niet toe. Probeer opnieuw, open de pagina in je browser of meld je aan met je e-mailadres.',
     accountTitle: 'Je account',
     passkeysTitle: 'Passkeys',
     passkeysIntro: 'Met een passkey meld je je aan met je vingerafdruk, je gezicht of de pincode van je toestel - zonder wachtwoord.',
@@ -213,6 +214,7 @@ const T = {
     mailTokenReuseSubject: 'Vous avez été déconnecté d’une application',
     mailTokenReuse: (client: string, accountUrl: string) => `Une ancienne clé de connexion pour ${client} a été réutilisée. Par sécurité, vous y avez été déconnecté : reconnectez-vous simplement.\n\nCela se répète ou vous ne vous y fiez pas ? Vérifiez votre compte sur ${accountUrl}.`,
     withPasskey: 'Se connecter avec une clé d’accès',
+    passkeyRefused: 'Aucune clé d’accès utilisée : annulé, ou cette fenêtre ne l’a pas permis. Réessayez, ouvrez la page dans votre navigateur ou connectez-vous avec votre adresse e-mail.',
     accountTitle: 'Votre compte',
     passkeysTitle: 'Clés d’accès',
     passkeysIntro: 'Avec une clé d’accès, vous vous connectez avec votre empreinte, votre visage ou le code de votre appareil - sans mot de passe.',
@@ -387,6 +389,7 @@ const T = {
     mailTokenReuseSubject: 'You were signed out of an application',
     mailTokenReuse: (client: string, accountUrl: string) => `An old sign-in key for ${client} was used again, so you were signed out there to be safe: just sign in again.\n\nDoes this keep happening, or don’t you trust it? Check your account at ${accountUrl}.`,
     withPasskey: 'Sign in with a passkey',
+    passkeyRefused: 'No passkey was used: cancelled, or this window did not allow it. Try again, open the page in your browser or sign in with your email address.',
     accountTitle: 'Your account',
     passkeysTitle: 'Passkeys',
     passkeysIntro: 'With a passkey you sign in with your fingerprint, your face or your device’s PIN - no password.',
@@ -632,7 +635,7 @@ export function loginPage(request: Request, opts: { continueTo: string; email?: 
     // checks only on Continue (the autofill is closed by then) and shows
     // itself, below the button, only when it wants a click (/passkey.js).
     `<h1>${t.signIn}</h1>
-<div data-passkey-box hidden><button type="button" class="secondary" data-passkey-login data-continue="${esc(opts.continueTo)}">${t.withPasskey}</button>${opts.google ? '' : `<p class="or">${t.or}</p>`}</div>
+<div data-passkey-box hidden><button type="button" class="secondary" data-passkey-login data-continue="${esc(opts.continueTo)}" data-refused="${esc(t.passkeyRefused)}">${t.withPasskey}</button>${opts.google ? '' : `<p class="or">${t.or}</p>`}</div>
 <p class="error" role="alert" data-passkey-error hidden></p>
 ${opts.google ? `<a class="button secondary" href="/google${q}">${t.withGoogle}</a><p class="or">${t.or}</p>` : ''}
 <form method="post" action="/login">${hidden('continue', opts.continueTo)}
@@ -975,7 +978,7 @@ export function passkeyRequiredPage(request: Request, opts: { continueTo: string
   const body = opts.enroll
     ? `<h1>${t.passkeyEnrollTitle}</h1><p>${t.passkeyEnrollText}</p>${addPasskeyButton(t, opts.continueTo)}`
     : `<h1>${t.passkeyRequiredTitle}</h1><p>${t.passkeyRequiredText}</p>
-<div data-passkey-box hidden><button type="button" data-passkey-login data-continue="${esc(opts.continueTo)}">${t.withPasskey}</button></div>
+<div data-passkey-box hidden><button type="button" data-passkey-login data-continue="${esc(opts.continueTo)}" data-refused="${esc(t.passkeyRefused)}">${t.withPasskey}</button></div>
 <p class="error" role="alert" data-passkey-error hidden></p><p class="hint">${t.passkeyLost}</p>`;
   return page(request, opts.enroll ? t.passkeyEnrollTitle : t.passkeyRequiredTitle, body, 200, {}, { passkeys: true });
 }

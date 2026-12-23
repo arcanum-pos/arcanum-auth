@@ -224,6 +224,17 @@ describe('the pages', () => {
     expect(await script.text()).toContain('/passkey/login/options');
   });
 
+  it('the passkey button says so when the browser refuses, in every language (an app in the Dock)', async () => {
+    const page = async (lang: string) => (await call('/login', { headers: { 'Accept-Language': lang } })).text();
+    expect(await page('nl')).toMatch(/data-passkey-login [^>]*data-refused="Er werd geen passkey gebruikt: [^"]*e-mailadres\."/);
+    expect(await page('fr')).toMatch(/data-passkey-login [^>]*data-refused="Aucune clé d’accès utilisée [^"]*adresse e-mail\."/);
+    expect(await page('en')).toMatch(/data-passkey-login [^>]*data-refused="No passkey was used: [^"]*email address\."/);
+    const script = await (await call('/passkey.js')).text();
+    // Options fetched ahead, so the browser is asked inside the click; a refusal is shown, not swallowed.
+    expect(script).toContain('fetchAhead();');
+    expect(script).toContain("e.name === 'NotAllowedError') return showError(login.dataset.refused");
+  });
+
   it('the hourly clean-up drops expired challenges', async () => {
     await env.DB.prepare("INSERT INTO webauthn_challenges (challenge_hash, purpose, expires_at) VALUES ('old-challenge', 'login', '2000-01-01T00:00:00.000Z')").run();
     const report = await cleanup(env);
