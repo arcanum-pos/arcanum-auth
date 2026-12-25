@@ -791,10 +791,10 @@ describe("shownName", () => {
       ),
     ).toBe("Arcanum - x.workers.dev");
     expect(
-      shownName("tresjr on Docker - a@b.test", "docker", [
+      shownName("arcanum on Docker - a@b.test", "docker", [
         "http://localhost:8080/auth/callback",
       ]),
-    ).toBe("tresjr on Docker - a@b.test");
+    ).toBe("arcanum on Docker - a@b.test");
     expect(
       shownName("Webstudio", null, ["https://editor.kaboutersoft.be/cb"]),
     ).toBe("Webstudio");
