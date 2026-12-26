@@ -115,7 +115,7 @@ export const PASSKEY_SCRIPT = String.raw`(function () {
     login.addEventListener('click', function () {
       signIn(false).catch(function (e) {
         if (e && e.name === 'AbortError') return;
-        if (e && e.name === 'NotAllowedError') return showError(login.dataset.refused || e.message);
+        if (e && e.name === 'NotAllowedError') return showError((login.dataset.refused || '') + ' (' + e.name + ': ' + e.message + ')');
         showError(e.server ? e.message : login.textContent + ': ' + e.message);
       });
     });

@@ -232,7 +232,8 @@ describe('the pages', () => {
     const script = await (await call('/passkey.js')).text();
     // Options fetched ahead, so the browser is asked inside the click; a refusal is shown, not swallowed.
     expect(script).toContain('fetchAhead();');
-    expect(script).toContain("e.name === 'NotAllowedError') return showError(login.dataset.refused");
+    // The browser's own reason goes along (an app in the Dock has no inspector at hand).
+    expect(script).toContain("e.name === 'NotAllowedError') return showError((login.dataset.refused || '') + ' (' + e.name + ': ' + e.message + ')')");
   });
 
   it('the hourly clean-up drops expired challenges', async () => {
